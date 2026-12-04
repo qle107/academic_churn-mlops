@@ -2,7 +2,7 @@
 
 Membres et rôles : Quang Dat LE (Données + Modèle et MLflow : prepare_data.py, train.py, register_if_better.py, runs et comparaison). Autres membres du groupe à ajouter.
 Lien de la vidéo : à ajouter
-Lien du code (DagsHub) : https://dagshub.com/AdrienDuval/academic_churn-mlops
+Lien du code (GitHub) : https://github.com/qle107/academic_churn-mlops (dépôt DagsHub du groupe : https://dagshub.com/AdrienDuval/academic_churn-mlops)
 Lien de l'interface MLflow : serveur MLflow local (http://localhost:5050), car l'inscription DagsHub est fermée (captures/00_dagshub_inscription_fermee.png). Pour envoyer les runs sur DagsHub, il suffit de remplir dans .env : MLFLOW_TRACKING_URI=https://dagshub.com/AdrienDuval/academic_churn-mlops.mlflow, MLFLOW_TRACKING_USERNAME et MLFLOW_TRACKING_PASSWORD (jeton du propriétaire).
 
 ## Données : nombre de lignes, cible, proportion de cas positifs
