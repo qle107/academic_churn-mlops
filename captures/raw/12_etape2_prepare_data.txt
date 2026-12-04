@@ -1,0 +1,5 @@
+$ docker compose exec -T airflow-scheduler python /opt/airflow/scripts/prepare_data.py --raw /opt/airflow/data/students_dropout.csv
+Lignes : 4424, variables : 36
+Cas positifs (abandon = 1) : 1421 soit 32.1%
+train : 3539 lignes, test : 885 lignes -> /opt/airflow/data/processed
+

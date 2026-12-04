@@ -1,0 +1,15 @@
+$ docker compose ps --format "table {{.Service}}\t{{.Status}}"
+SERVICE                 STATUS
+airflow-apiserver       Up About a minute (health: starting)
+airflow-dag-processor   Up About a minute (health: starting)
+airflow-scheduler       Up About a minute (healthy)
+airflow-triggerer       Up About a minute (health: starting)
+mlflow                  Up 2 minutes
+postgres                Up 2 minutes (healthy)
+
+$ docker compose exec -T airflow-scheduler python -c "import airflow, mlflow, sklearn; print(airflow.__version__, mlflow.__version__, sklearn.__version__)"
+3.0.0 2.22.0 1.6.1
+
+$ ls data/
+students_dropout.csv
+

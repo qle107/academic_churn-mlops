@@ -1,0 +1,11 @@
+$ docker compose exec -T airflow-scheduler python /opt/airflow/scripts/train.py --model logreg --class-weight none 2>&1 | grep -v -i warn
+2026/12/04 08:58:22 INFO mlflow.tracking.fluent: Experiment with name 'academic_churn' does not exist. Creating a new experiment.
+accuracy = 0.8859
+precision = 0.8894
+recall = 0.7359
+f1 = 0.8054
+roc_auc = 0.9266
+run_id = ceacd25b76c14898a33c35b067e58d41
+🏃 View run logreg_none at: http://mlflow:5000/#/experiments/1/runs/ceacd25b76c14898a33c35b067e58d41
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+

@@ -1,0 +1,15 @@
+$ docker compose exec -T airflow-scheduler python -c "
+import pandas as pd
+df = pd.read_csv(\"/opt/airflow/data/students_dropout.csv\", sep=\";\")
+print(df.shape)
+print([c for c in df.columns if c != c.strip()])
+print(df[\"Target\"].value_counts())
+"
+(4424, 37)
+['Daytime/evening attendance\t']
+Target
+Graduate    2209
+Dropout     1421
+Enrolled     794
+Name: count, dtype: int64
+

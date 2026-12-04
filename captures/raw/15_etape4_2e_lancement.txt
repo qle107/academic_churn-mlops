@@ -1,0 +1,10 @@
+$ python3 declencher_dag.py
+run: manual__2026-12-04T09:01:14.748071+00:00
+etat du run: success
+  prepare_data: success
+  train: success
+  register_if_better: success
+Challenger : run fcee51ac7daf45d5b2bd0c13c2868c83, recall = 0.8310
+Champion actuel : version 1, recall = 0.8310
+Pas mieux que le champion (gain < 0.001) : aucune nouvelle version creee.
+

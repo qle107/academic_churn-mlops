@@ -1,0 +1,10 @@
+$ docker compose exec -T airflow-scheduler python /opt/airflow/scripts/train.py --model logreg --class-weight balanced 2>&1 | grep -v -i warn
+accuracy = 0.8734
+precision = 0.7867
+recall = 0.8310
+f1 = 0.8082
+roc_auc = 0.9272
+run_id = 0feccb18468045bbae36800d34a67be6
+🏃 View run logreg_balanced at: http://mlflow:5000/#/experiments/1/runs/0feccb18468045bbae36800d34a67be6
+🧪 View experiment at: http://mlflow:5000/#/experiments/1
+
