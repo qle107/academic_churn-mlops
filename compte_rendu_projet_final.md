@@ -11,13 +11,13 @@ Notre nom de jeu est `academic_churn`, comme le dépôt créé par le groupe. To
 | Fichier de données dans data/, Airflow qui tourne | Étape 1, figure 2 |
 | prepare_data.py adapté, contrôles, taux de cas positifs | Étape 2, figures 3 et 4 |
 | 2 runs avec des réglages différents | Étape 2, figures 5 et 6 |
-| Expérience avec les runs dans MLflow | Figure 7 (`05_mlflow_experience.png`) |
-| Comparaison des 2 runs (Compare) | Figure 8 (`06_mlflow_compare.png`) |
+| Expérience avec les runs dans MLflow | Figure 7 (local) et figure 9 (DagsHub) |
+| Comparaison des 2 runs (Compare) | Figure 8 (local) et figure 10 (DagsHub) |
 | Métrique choisie et réglage retenu | Étape 2, fin de section |
-| Formulaire Déclencher avec le paramètre | Figure 9 (`04_airflow_declencher.png`) |
-| Graph du DAG après une exécution | Figure 10 (`01_airflow_graph.png`) |
-| Logs de register_if_better des deux lancements | Figures 11 et 12 (`02_`, `03_airflow_log_*.png`) |
-| Modèle avec l'alias champion | Figure 14 (`07_mlflow_registry_champion.png`) |
+| Formulaire Déclencher avec le paramètre | Figure 11 (`04_airflow_declencher.png`) |
+| Graph du DAG après une exécution | Figure 12 (`01_airflow_graph.png`) |
+| Logs de register_if_better des deux lancements | Figures 13 et 14 (`02_`, `03_airflow_log_*.png`) |
+| Modèle avec l'alias champion | Figure 16 (`07_mlflow_registry_champion.png`) |
 | Pourquoi le 2e lancement ne crée pas de version | Étape 4 |
 
 ## 0. Avant de commencer : pas de compte DagsHub possible
@@ -122,6 +122,16 @@ Nous avons fait deux runs. Seul `class_weight` change, pour bien voir son effet.
 
 ![Figure 8 : comparaison des 2 runs avec le bouton Compare. Seul class_weight change. Le recall passe de 0.736 à 0.831, la précision baisse de 0.889 à 0.787.](captures/06_mlflow_compare.png)
 
+### Les mêmes runs sur le MLflow DagsHub du groupe
+
+Adrien, qui a pu créer le dépôt DagsHub, a relancé les deux réglages vers le MLflow du groupe : https://dagshub.com/AdrienDuval/academic_churn-mlops.mlflow. L'interface est publique en lecture, donc nous avons pu la capturer sans compte.
+
+![Figure 9 : l'expérience academic_churn sur le MLflow DagsHub du groupe, avec les 2 runs logreg-none et logreg-balanced.](captures/08_dagshub_mlflow_experience.png)
+
+![Figure 10 : comparaison des 2 runs sur DagsHub. Seul class_weight change. Recall 0.736 contre 0.831, précision 0.889 contre 0.787.](captures/09_dagshub_mlflow_compare.png)
+
+Les chiffres sont exactement les mêmes qu'en local (figure 8), jusqu'à la 4e décimale. C'est normal : mêmes données, même découpage (`random_state=42`), même modèle. Cela prouve aussi que le résultat ne dépend pas de la machine.
+
 ### Quelle métrique compte le plus, et quel réglage nous gardons
 
 Le but est de repérer les étudiants qui risquent d'abandonner pour les aider à temps. Il y a deux sortes d'erreurs :
@@ -163,9 +173,9 @@ with DAG(
     prepare_data >> train >> register_if_better
 ```
 
-![Figure 9 : le formulaire Trigger d'Airflow. Le paramètre raw_file apparaît avec sa valeur par défaut students_dropout.csv.](captures/04_airflow_declencher.png)
+![Figure 11 : le formulaire Trigger d'Airflow. Le paramètre raw_file apparaît avec sa valeur par défaut students_dropout.csv.](captures/04_airflow_declencher.png)
 
-![Figure 10 : le Graph du DAG après une exécution. Les 3 tâches sont vertes (success).](captures/01_airflow_graph.png)
+![Figure 12 : le Graph du DAG après une exécution. Les 3 tâches sont vertes (success).](captures/01_airflow_graph.png)
 
 ## Étape 4 : champion / challenger
 
@@ -189,15 +199,15 @@ Le fichier contient aussi quatre `assert` qui testent cette règle à chaque lan
 
 Il n'y a pas encore de modèle `academic_churn-model`. Le run est donc enregistré en version 1 avec l'alias champion.
 
-![Figure 11 : log de register_if_better, 1er lancement. "Pas encore de champion", puis "Nouveau champion : academic_churn-model version 1, alias 'champion'".](captures/02_airflow_log_1.png)
+![Figure 13 : log de register_if_better, 1er lancement. "Pas encore de champion", puis "Nouveau champion : academic_churn-model version 1, alias 'champion'".](captures/02_airflow_log_1.png)
 
 ### 2e lancement
 
 Nous avons relancé le DAG avec le même fichier.
 
-![Figure 12 : log de register_if_better, 2e lancement. Challenger recall 0.8310, champion recall 0.8310, "aucune nouvelle version creee".](captures/03_airflow_log_2.png)
+![Figure 14 : log de register_if_better, 2e lancement. Challenger recall 0.8310, champion recall 0.8310, "aucune nouvelle version creee".](captures/03_airflow_log_2.png)
 
-![Figure 13 : le même 2e lancement vu depuis le terminal (déclenché par l'API REST d'Airflow) : les 3 tâches en success et la décision de register_if_better.](captures/15_etape4_2e_lancement.png)
+![Figure 15 : le même 2e lancement vu depuis le terminal (déclenché par l'API REST d'Airflow) : les 3 tâches en success et la décision de register_if_better.](captures/15_etape4_2e_lancement.png)
 
 Pourquoi le 2e lancement ne crée pas de nouvelle version ? Tout est identique entre les deux lancements :
 
@@ -207,18 +217,19 @@ Pourquoi le 2e lancement ne crée pas de nouvelle version ? Tout est identique e
 
 Le challenger a donc exactement le même recall que le champion : 0.8310. Le gain est 0, plus petit que 0.001. Un modèle équivalent ne remplace pas le champion. C'est voulu : sinon chaque lancement créerait une version de plus sans rien améliorer, et le Registry se remplirait de copies.
 
-![Figure 14 : le modèle academic_churn-model dans le Registry MLflow. Une seule version (version 1), avec l'alias champion.](captures/07_mlflow_registry_champion.png)
+![Figure 16 : le modèle academic_churn-model dans le Registry MLflow. Une seule version (version 1), avec l'alias champion.](captures/07_mlflow_registry_champion.png)
 
 ## Difficultés rencontrées et solutions
 
-- L'inscription DagsHub est fermée (figure 1). Nous avons mis un serveur MLflow dans docker compose. Le passage à DagsHub se fait par trois lignes dans `.env`.
+- L'inscription DagsHub est fermée (figure 1). Nous avons mis un serveur MLflow dans docker compose. Le dépôt DagsHub du groupe existe grâce à Adrien, et les 2 runs y sont (figures 9 et 10). Le passage complet à DagsHub se fait par trois lignes dans `.env`.
 - Un nom de colonne finit par une tabulation invisible. Sans `df.columns.str.strip()`, ce nom ne correspond à rien quand on le tape. Nous l'avons vu en affichant les noms avec `repr` (figure 3).
 - Au premier essai, MLflow affichait un long message sur `git` dans chaque log, car l'image Airflow n'a pas git. La variable `GIT_PYTHON_REFRESH=quiet` dans le compose l'a fait disparaître. Nous avons supprimé ces deux premiers runs et refait les deux runs propres montrés ici.
 - Les ports 8080 et 5000 étaient déjà pris sur la machine pilote par d'autres projets. Nous ne les avons pas arrêtés : Airflow est sur 8090 et MLflow sur 5050.
 
 ## Ce que nous n'avons pas fait
 
-- Pas de push sur le dépôt DagsHub du groupe ni de runs sur son MLflow : il faut le jeton du propriétaire (AdrienDuval), que nous n'avons pas.
+- Le code est sur GitHub (https://github.com/qle107/academic_churn-mlops). Nous n'avons pas pu le pousser sur le dépôt DagsHub : il faut le jeton du propriétaire (AdrienDuval).
+- Le DAG et le Registry (alias champion) n'ont tourné que sur le MLflow local. Sur DagsHub, il n'y a pas encore de modèle enregistré.
 - Pas de bonus (niveau 2).
 - La vidéo et la slide de contribution restent à faire avec le groupe.
 - Les captures Airflow sont en anglais : Airflow 3.0.0 n'a pas encore d'interface en français.
